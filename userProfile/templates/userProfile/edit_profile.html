@@ -3,26 +3,26 @@
 {% load static %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto mt-10 bg-white p-6 rounded-2xl shadow">
+<div class="px-4 py-2 md:px-6 bg-gray-900 p-6 rounded-2xl shadow">
   <h2 class="text-2xl font-bold mb-4">Edit Profile</h2>
 
   <form method="POST" enctype="multipart/form-data" class="space-y-4">
     {% csrf_token %}
 
     <div>
-      <label class="block text-sm font-medium text-gray-700">Bio</label>
+      <label class="block text-sm font-medium text-white">Bio</label>
       <textarea name="bio" rows="3" class="w-full mt-1 p-2 border rounded-lg">{{ form.bio.value }}</textarea>
       {{ form.bio.errors }}
     </div>
 
     <div>
-      <label class="block text-sm font-medium text-gray-700">Location</label>
+      <label class="block text-sm font-medium text-white">Location</label>
       <input type="text" name="location" value="{{ form.location.value }}" class="w-full mt-1 p-2 border rounded-lg" />
       {{ form.location.errors }}
     </div>
 
     <div>
-      <label class="block text-sm font-medium text-gray-700">Profile Picture</label>
+      <label class="block text-sm font-medium text-white">Profile Picture</label>
       {{ form.profile_picture }}
       {{ form.profile_picture.errors }}
     </div>

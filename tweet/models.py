@@ -1,6 +1,5 @@
 from django.db import models
 from django.conf import settings
-from supabase import create_client
 import os
 from uuid import uuid4
 

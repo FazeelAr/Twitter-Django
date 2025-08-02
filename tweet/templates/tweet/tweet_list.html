@@ -1,113 +1,194 @@
-{% extends "layout.html" %} 
-{% block title %}Tweet List{% endblock %} 
-{% load static %} 
+{% extends "layout.html" %}
+{% block title %}Tweet List{% endblock %}
+{% load static %}
 {% block content %}
-<div class="w-full">
-  <!-- Create Tweet Button (Mobile) -->
-  <div class="md:hidden mb-4">
+<div class="max-w-2xl bg-black text-white">
+  <!-- Create Tweet Button (Desktop) -->
+  <div class="hidden md:block mb-6 bg-black border border-gray-200 rounded-lg p-4 shadow-sm">
     <a
-      href="{% url 'tweet_create' %}"
-      class="block w-full text-center px-4 py-2 text-white bg-black rounded-lg hover:bg-gray-800"
+      href="{% url 'tweet:tweet_create' %}"
+      class="block w-full text-center px-6 py-3 text-white bg-black rounded-lg hover:bg-gray-800 transition-colors font-medium"
     >
-      Create Tweet
+      ✏️ Create New Tweet
     </a>
+  </div>
+
+  <!-- Create Tweet Button (Mobile) -->
+  <div class="md:hidden mb-4 mt-4">
+    <a
+      href="{% url 'tweet:tweet_create' %}"
+      class="block w-full text-center px-4 py-3 text-white bg-black rounded-lg hover:bg-gray-800 transition-colors font-medium"
+    >
+      ✏️ Create Tweet
+    </a>
+  </div>
+
+  <!-- Page Header -->
+  <div class="mb-6">
+    <h1 class="text-2xl md:text-3xl font-bold text-white">Latest Tweets</h1>
+    <p class="text-white mt-1">See what's happening in your network</p>
   </div>
 
   <!-- Tweets List -->
   <div class="space-y-4">
     {% for tweet in tweets %}
-      <div
-        class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm"
-        id="tweet-{{ tweet.id }}"
-      >
-        <!-- Tweet Header -->
-        <div class="flex items-center space-x-3 mb-3">
-          {% if tweet.user.profile.profile_picture %}
-          <img
-            src="{{ tweet.user.profile.profile_picture.url }}"
-            class="w-10 h-10 rounded-full object-cover"
-          />
-          {% else %}
-          <img
-            src="{% static 'avatar.png' %}"
-            class="w-10 h-10 rounded-full object-cover"
-          />
-          {% endif %}
-          <div>
-            <h5 class="text-lg font-bold text-gray-900">
+    <div
+      class="bg-black border border-gray-200 rounded-lg p-4 md:p-6 shadow-sm hover:shadow-md transition-shadow"
+      id="tweet-{{ tweet.id }}"
+    >
+      <!-- Tweet Header -->
+      <div class="flex items-start space-x-3 mb-4">
+        {% if tweet.user.profile.profile_picture %}
+        <img
+          src="{{ tweet.user.profile.profile_picture.url }}"
+          class="w-10 h-10 rounded-full object-cover flex-shrink-0"
+          alt="{{ tweet.user.username }}'s profile"
+        />
+        {% else %}
+        <img
+          src="{% static 'avatar.png' %}"
+          class="w-10 h-10 rounded-full object-cover flex-shrink-0"
+          alt="Default avatar"
+        />
+        {% endif %}
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center space-x-2 flex-wrap">
+            <h5 class="text-lg font-bold text-white truncate">
               @{{ tweet.user.username }}
             </h5>
-            <span class="text-gray-500 text-sm"
-              >{{ tweet.created_at|timesince }} ago</span
-            >
+            <span class="text-white text-sm flex-shrink-0">
+              {{ tweet.created_at|timesince }} ago
+            </span>
           </div>
         </div>
-
-        <!-- Tweet Content -->
-        <p class="text-gray-800 mb-3">{{ tweet.text }}</p>
-
-        {% if tweet.photo %}
-        <img src="{{ tweet.photo.url }}" class="rounded-lg max-h-60 w-auto mb-3" />
+        
+        <!-- Tweet Options (if user owns the tweet) -->
+        {% if request.user == tweet.user %}
+        <div class="flex space-x-2 flex-shrink-0">
+          <a
+            href="{% url 'tweet:tweet_edit' tweet.id %}"
+            class="text-blue-600 hover:text-blue-800 text-sm px-2 py-1 rounded hover:bg-blue-50"
+          >
+            Edit
+          </a>
+          <a
+            href="{% url 'tweet:tweet_delete' tweet.id %}"
+            class="text-red-600 hover:text-red-800 text-sm px-2 py-1 rounded hover:bg-red-50"
+          >
+            Delete
+          </a>
+        </div>
         {% endif %}
+      </div>
 
-        <!-- Like & Comment Buttons -->
-        <div class="flex space-x-4 text-gray-500 border-t pt-3">
+      <!-- Tweet Content -->
+      <div class="mb-4">
+        <p class="text-white leading-relaxed whitespace-pre-wrap">{{ tweet.text }}</p>
+      </div>
+
+      {% if tweet.photo %}
+      <div class="mb-4">
+        <img
+          src="{{ tweet.photo.url }}"
+          class="rounded-lg max-h-80 w-full object-cover"
+          alt="Tweet image"
+        />
+      </div>
+      {% endif %}
+
+      <!-- Like & Comment Buttons -->
+      <div class="flex items-center justify-between border-t pt-4">
+        <div class="flex space-x-6">
           <button
             onclick="toggleLike({{ tweet.id }})"
             id="like-btn-{{ tweet.id }}"
-            class="flex items-center space-x-1 hover:text-red-500 transition-colors"
+            class="flex items-center space-x-2 hover:text-red-500 transition-colors px-3 py-2 rounded-lg hover:bg-red-50"
           >
-            {% if request.user in tweet.likes.all %} ❤️ {% else %} 🤍 {% endif %}
-            <span id="like-count-{{ tweet.id }}">{{ tweet.like_count }}</span>
+            <span class="like-icon text-lg">
+              {% if request.user in tweet.likes.all %}❤️{% else %}🤍{% endif %}
+            </span>
+            <span id="like-count-{{ tweet.id }}" class="font-medium">{{ tweet.like_count }}</span>
+            <span class="hidden sm:inline">Like{{ tweet.like_count|pluralize }}</span>
           </button>
 
           <a
-            href="{% url 'tweet_detail' tweet.id %}"
-            class="flex items-center space-x-1 hover:text-blue-500"
+            href="{% url 'tweet:tweet_detail' tweet.id %}"
+            class="flex items-center space-x-2 hover:text-blue-500 transition-colors px-3 py-2 rounded-lg hover:bg-blue-50"
           >
-            💬
-            <span>{{ tweet.comment_count }}</span>
+            <span class="text-lg">💬</span>
+            <span class="font-medium">{{ tweet.comment_count }}</span>
+            <span class="hidden sm:inline">Comment{{ tweet.comment_count|pluralize }}</span>
           </a>
         </div>
+        
+        <!-- Share Button -->
+        <button class="flex items-center space-x-2 text-white hover:text-green-500 transition-colors px-3 py-2 rounded-lg hover:bg-green-50">
+          <span class="text-lg">📤</span>
+          <span class="hidden sm:inline text-sm">Share</span>
+        </button>
       </div>
+    </div>
     {% empty %}
-      <p class="text-center text-gray-400">No tweets yet. Be the first to post!</p>
+    <div class="bg-black border border-gray-200 rounded-lg p-8 md:p-12 shadow-sm text-center">
+      <div class="max-w-sm mx-auto">
+        <svg class="w-16 h-16 text-white mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+        </svg>
+        <h3 class="text-xl font-semibold text-white mb-2">No tweets yet</h3>
+        <p class="text-white mb-4">Be the first to share something with the community!</p>
+        <a
+          href="{% url 'tweet:tweet_create' %}"
+          class="inline-block px-6 py-3 text-white bg-black rounded-lg hover:bg-gray-800 transition-colors font-medium"
+        >
+          Create Your First Tweet
+        </a>
+      </div>
+    </div>
     {% endfor %}
   </div>
+
+  <!-- Load More Button (if you have pagination) -->
+  {% if tweets.has_next %}
+  <div class="mt-8 text-center">
+    <a
+      href="?page={{ tweets.next_page_number }}"
+      class="inline-block px-6 py-3 bg-gray-100 text-white rounded-lg hover:bg-gray-200 transition-colors font-medium"
+    >
+      Load More Tweets
+    </a>
+  </div>
+  {% endif %}
 </div>
+
 <script>
-  async function toggleLike(tweetId) {
-    const likeBtn = document.getElementById(`like-btn-${tweetId}`);
-    const likeCount = document.getElementById(`like-count-${tweetId}`);
+async function toggleLike(tweetId) {
+  const likeBtn = document.getElementById(`like-btn-${tweetId}`);
+  const likeCount = document.getElementById(`like-count-${tweetId}`);
 
-    try {
-      const response = await fetch(`/tweet/${tweetId}/like/`, {
-        method: "POST",
-        headers: {
-          "X-CSRFToken": "{{ csrf_token }}",
-          "Content-Type": "application/json",
-        },
-        credentials: "same-origin",
-      });
+  try {
+    const response = await fetch(`/tweet/${tweetId}/like/`, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": "{{ csrf_token }}",
+        "Content-Type": "application/json",
+      },
+      credentials: "same-origin",
+    });
 
-      if (response.ok) {
-        const data = await response.json();
-        likeBtn.innerHTML = data.liked
-          ? '❤️ <span id="like-count-' +
-            tweetId +
-            '">' +
-            data.like_count +
-            "</span>"
-          : '🤍 <span id="like-count-' +
-            tweetId +
-            '">' +
-            data.like_count +
-            "</span>";
-        likeCount.textContent = data.like_count;
-      }
-    } catch (error) {
-      console.error("Error:", error);
+    if (response.ok) {
+      const data = await response.json();
+      const iconSpan = likeBtn.querySelector('.like-icon');
+      iconSpan.textContent = data.liked ? '❤️' : '🤍';
+
+      // Update count
+      likeCount.textContent = data.like_count;
+    } else {
+      console.error("Like request failed:", response.status);
     }
+  } catch (error) {
+    console.error("Error:", error);
   }
+}
 </script>
+
 {% endblock %}

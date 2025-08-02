@@ -13,78 +13,103 @@
             const mobileSidebar = document.getElementById('mobile-sidebar');
             const trendsButton = document.getElementById('trends-button');
             const trendsPanel = document.getElementById('trends-panel');
+            const overlay = document.getElementById('overlay');
             
             // Toggle mobile sidebar
-            mobileMenuButton.addEventListener('click', function() {
-                mobileSidebar.classList.toggle('translate-x-0');
-                mobileSidebar.classList.toggle('-translate-x-full');
-                trendsPanel.classList.add('translate-x-full');
-            });
+            if (mobileMenuButton && mobileSidebar) {
+                mobileMenuButton.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    mobileSidebar.classList.toggle('translate-x-0');
+                    mobileSidebar.classList.toggle('-translate-x-full');
+                    overlay.classList.toggle('hidden');
+                    // Close trends panel if open
+                    if (trendsPanel) {
+                        trendsPanel.classList.add('translate-x-full');
+                        trendsPanel.classList.remove('translate-x-0');
+                    }
+                });
+            }
             
             // Toggle trends panel
-            trendsButton.addEventListener('click', function() {
-                trendsPanel.classList.toggle('translate-x-0');
-                trendsPanel.classList.toggle('translate-x-full');
-                mobileSidebar.classList.add('-translate-x-full');
-            });
+            if (trendsButton && trendsPanel) {
+                trendsButton.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    trendsPanel.classList.toggle('translate-x-0');
+                    trendsPanel.classList.toggle('translate-x-full');
+                    overlay.classList.toggle('hidden');
+                    // Close mobile sidebar if open
+                    if (mobileSidebar) {
+                        mobileSidebar.classList.add('-translate-x-full');
+                        mobileSidebar.classList.remove('translate-x-0');
+                    }
+                });
+            }
             
-            // Close panels when clicking outside
-            document.addEventListener('click', function(event) {
-                if (!mobileSidebar.contains(event.target) && !mobileMenuButton.contains(event.target)) {
-                    mobileSidebar.classList.add('-translate-x-full');
-                }
-                if (!trendsPanel.contains(event.target) && !trendsButton.contains(event.target)) {
-                    trendsPanel.classList.add('translate-x-full');
-                }
-            });
+            // Close panels when clicking overlay
+            if (overlay) {
+                overlay.addEventListener('click', function() {
+                    if (mobileSidebar) {
+                        mobileSidebar.classList.add('-translate-x-full');
+                        mobileSidebar.classList.remove('translate-x-0');
+                    }
+                    if (trendsPanel) {
+                        trendsPanel.classList.add('translate-x-full');
+                        trendsPanel.classList.remove('translate-x-0');
+                    }
+                    overlay.classList.add('hidden');
+                });
+            }
         });
     </script>
 </head>
-<body class="bg-gray-100">
+<body class="bg-black text-white">
+    <!-- Overlay for mobile panels -->
+    <div id="overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden md:hidden"></div>
+
     <!-- Fixed Black Navbar -->
-    <header class="fixed w-full top-0 left-0 z-50 bg-gray-900 text-white shadow-lg">
-        <div class="container mx-auto flex flex-wrap p-4 flex-col md:flex-row items-center">
-            <!-- Mobile Menu Button -->
-            <button id="mobile-menu-button" class="md:hidden mr-3">
+    <header class="fixed w-full top-0 left-0 z-50 bg-black text-white shadow-lg">
+        <div class="container mx-auto flex items-center justify-between p-4">
+            <!-- Mobile Menu Button - Left most position -->
+            <button id="mobile-menu-button" class="md:hidden p-2 rounded-lg hover:bg-gray-800 transition-colors">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                 </svg>
             </button>
             
-            <!-- Logo -->
-            <a class="flex title-font font-medium items-center text-white mb-4 md:mb-0">
+            <!-- Logo - Centered on mobile, left on desktop -->
+            <a class="flex title-font font-medium items-center text-white md:ml-0">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor"
                     stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    class="w-10 h-10 text-white p-2 bg-gray-700 rounded-full" viewBox="0 0 24 24">
+                    class="w-8 h-8 md:w-10 md:h-10 text-white p-1 md:p-2 bg-whitetext-white rounded-full" viewBox="0 0 24 24">
                     <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
                 </svg>
-                <span class="ml-3 text-xl">Twitter</span>
+                <span class="ml-2 md:ml-3 text-lg md:text-xl font-bold">Twitter</span>
             </a>
         
-            <!-- Auth Buttons -->
-            <div class="ml-auto flex items-center space-x-4">
+            <!-- Right side buttons -->
+            <div class="flex items-center space-x-2 md:space-x-4">
                 {% if user.is_authenticated %}
-                    <form action="{% url 'logout' %}" method="post">
+                    <form action="{% url 'tweet:logout' %}" method="post">
                         {% csrf_token %}
-                        <button type="submit" class="inline-flex items-center bg-gray-700 text-white py-1 px-4 
-                                    focus:outline-none hover:bg-gray-600 rounded-full text-sm transition-colors">
+                        <button type="submit" class="inline-flex items-center bg-whitetext-white text-white py-1 px-3 md:px-4 
+                                    focus:outline-none hover:bg-gray-600 rounded-full text-xs md:text-sm transition-colors">
                             Logout
                         </button>
                     </form>
                 {% else %}
-                    <a href="{% url 'register' %}" class="inline-flex items-center bg-gray-700 text-white py-1 px-4 
-                                focus:outline-none hover:bg-gray-600 rounded-full text-sm transition-colors">
+                    <a href="{% url 'tweet:register' %}" class="inline-flex items-center bg-whitetext-white text-white py-1 px-3 md:px-4 
+                                focus:outline-none hover:bg-gray-600 rounded-full text-xs md:text-sm transition-colors">
                         Register
                     </a>
-                    <a href="{% url 'login' %}" class="inline-flex items-center bg-gray-800 text-white py-1 px-4 
-                                focus:outline-none hover:bg-gray-700 rounded-full text-sm transition-colors">
+                    <a href="{% url 'tweet:login' %}" class="inline-flex items-center bg-gray-800 text-white py-1 px-3 md:px-4 
+                                focus:outline-none hover:bg-whitetext-white rounded-full text-xs md:text-sm transition-colors">
                         Login
                     </a>
                 {% endif %}
                 
                 <!-- Trends Button (Mobile Only) -->
-                <button id="trends-button" class="md:hidden">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <button id="trends-button" class="md:hidden p-2 rounded-lg hover:bg-gray-800 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
                     </svg>
                 </button>
@@ -95,87 +120,225 @@
     <!-- Main Layout -->
     <div class="flex pt-16 min-h-screen">
         <!-- Mobile Sidebar (Hidden on desktop) -->
-        <div id="mobile-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-gray-900 text-white p-5 transform -translate-x-full transition-transform duration-300 ease-in-out md:hidden">
+        <div id="mobile-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-black text-white transform -translate-x-full transition-transform duration-300 ease-in-out md:hidden pt-4">
             <div class="p-5">
-                <h2 class="text-xl font-bold mb-6">Menu</h2>
+                <h2 class="text-xl font-bold mb-6 text-white">Menu</h2>
                 <ul class="space-y-3">
                     <li>
-                        <a href="{% url 'tweet_list' %}" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors">
-                            <span class="mr-3">🏠</span>
-                            <span>Home</span>
+                        <a href="{% url 'tweet:tweet_list' %}" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors text-white">
+                            <span class="mr-3 text-lg">🏠</span>
+                            <span class="text-base">Home</span>
                         </a>
                     </li>
-                    <!-- Other menu items -->
+                    <li>
+                        <a href="{% url 'tweet:tweet_create' %}" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors text-white">
+                            <span class="mr-3 text-lg">✏️</span>
+                            <span class="text-base">Create Tweet</span>
+                        </a>
+                    </li>
+                    <li>
+                        {% if user.is_authenticated and user.username %}
+                            <a href="{% url 'userProfile:profile_view' user.username %}" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors text-white">
+                                <span class="mr-3 text-lg">👤</span>
+                                <span class="text-base">Profile</span>
+                            </a>
+                        {% else %}
+                            <a href="{% url 'tweet:login' %}" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors text-white">
+                                <span class="mr-3 text-lg">👤</span>
+                                <span class="text-base">Profile</span>
+                            </a>
+                        {% endif %}
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors text-white">
+                            <span class="mr-3 text-lg">🔍</span>
+                            <span class="text-base">Explore</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors text-white">
+                            <span class="mr-3 text-lg">🔔</span>
+                            <span class="text-base">Notifications</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
         </div>
 
         <!-- Desktop Sidebar (Hidden on mobile) -->
-        <div class="hidden md:block fixed left-0 top-16 h-screen w-64 bg-gray-900 text-white p-5 shadow-lg z-40">
-            <h2 class="text-xl font-bold mb-6">Menu</h2>
-            <ul class="space-y-3">
-                <li>
-                    <a href="{% url 'tweet_list' %}" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors">
-                        <span class="mr-3">🏠</span>
-                        <span class="text-sm md:text-base">Home</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{% url 'tweet_create' %}" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors">
-                        <span class="mr-3">✏️</span>
-                        <span class="text-sm md:text-base">Create Tweet</span>
-                    </a>
-                </li>
-                {% if user.is_authenticated and user.username %}
-                        <a href="{% url 'userProfile:profile_view' user.username %}" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors">
-                            <span class="mr-3">👤</span>
-                            <span>Profile</span>
+        <div class="hidden md:block fixed left-0 top-16 h-screen w-64 bg-black border border-gray-100 text-white shadow-lg z-40 overflow-y-auto">
+            <div class="p-5">
+                <h2 class="text-xl font-bold mb-6 text-white">Menu</h2>
+                <ul class="space-y-3">
+                    <li>
+                        <a href="{% url 'tweet:tweet_list' %}" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors text-white">
+                            <span class="mr-3 text-lg">🏠</span>
+                            <span class="text-base">Home</span>
                         </a>
-                    {% else %}
-                        <a href="{% url 'login' %}" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors">
-                            <span class="mr-3">👤</span>
-                            <span>Profile</span>
+                    </li>
+                    <li>
+                        <a href="{% url 'tweet:tweet_create' %}" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors text-white">
+                            <span class="mr-3 text-lg">✏️</span>
+                            <span class="text-base">Create Tweet</span>
                         </a>
-                    {% endif %}
-                
-                <!-- Other menu items with visible text -->
-            </ul>
+                    </li>
+                    <li>
+                        {% if user.is_authenticated and user.username %}
+                            <a href="{% url 'userProfile:profile_view' user.username %}" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors text-white">
+                                <span class="mr-3 text-lg">👤</span>
+                                <span class="text-base">Profile</span>
+                            </a>
+                        {% else %}
+                            <a href="{% url 'tweet:login' %}" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors text-white">
+                                <span class="mr-3 text-lg">👤</span>
+                                <span class="text-base">Profile</span>
+                            </a>
+                        {% endif %}
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors text-white">
+                            <span class="mr-3 text-lg">🔍</span>
+                            <span class="text-base">Explore</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition-colors text-white">
+                            <span class="mr-3 text-lg">🔔</span>
+                            <span class="text-base">Notifications</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </div>
 
         <!-- Mobile Trends Panel -->
-        <div id="trends-panel" class="fixed inset-y-0 right-0 z-40 w-64 bg-gray-100 transform translate-x-full transition-transform duration-300 ease-in-out md:hidden">
-            <div class="p-5">
-                <h2 class="text-xl font-bold mb-4">Trending Now</h2>
+        <div id="trends-panel" class="fixed inset-y-0 right-0 z-40 w-80 bg-black0 transform translate-x-full transition-transform duration-300 ease-in-out md:hidden pt-16">
+            <div class="p-5 h-full overflow-y-auto">
+                <h2 class="text-xl font-bold mb-4 text-white">Trending Now</h2>
                 <div class="space-y-4">
-                    <div class="bg-white p-4 rounded-lg shadow-sm">
-                        <p class="text-gray-500">#DjangoDev</p>
-                        <p class="text-sm text-gray-400">1,234 posts</p>
+                    <div class="bg-black p-4 rounded-lg border">
+                        <p class="text-white font-semibold">#DjangoDev</p>
+                        <p class="text-sm text-white">1,234 posts</p>
                     </div>
-                    <!-- More trending items -->
+                    <div class="bg-black p-4 rounded-lg border">
+                        <p class="text-white font-semibold">#WebDevelopment</p>
+                        <p class="text-sm text-white">987 posts</p>
+                    </div>
+                    <div class="bg-black p-4 rounded-lg border">
+                        <p class="text-white font-semibold">#TailwindCSS</p>
+                        <p class="text-sm text-white">654 posts</p>
+                    </div>
+                    <div class="bg-black p-4 rounded-lg border">
+                        <p class="text-white font-semibold">#JavaScript</p>
+                        <p class="text-sm text-white">2,345 posts</p>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Main Content Area -->
-        <main class="flex-1 md:ml-64 p-4 md:p-6">
+        <main class="flex-1 md:ml-64 p-4 md:p-6 md:mr-80">
             {% block content %}
             <!-- Content will be injected here -->
             {% endblock %}
         </main>
 
         <!-- Desktop Trends Sidebar -->
-        <div class="hidden md:block w-1/3 bg-gray-100 p-6">
-            <div class="sticky top-20">
-                <h2 class="text-xl font-bold mb-4">Trending Now</h2>
+        <div class="hidden md:block right-0 top-16 h-screen w-80 bg-black border border-gray-300 overflow-y-auto z-10">
+            <div class="p-6">
+                <h2 class="text-xl font-bold mb-4 text-white">Trending Now</h2>
                 <div class="space-y-4">
-                    <div class="bg-white p-4 rounded-lg shadow-sm">
-                        <p class="text-gray-500">#DjangoDev</p>
-                        <p class="text-sm text-gray-400">1,234 posts</p>
+                    <div class="bg-black p-4 rounded-lg border hover:bg-gray-100 transition-colors cursor-pointer">
+                        <p class="text-white font-semibold">#DjangoDev</p>
+                        <p class="text-sm text-white">1,234 posts</p>
                     </div>
-                    <!-- More trending items -->
+                    <div class="bg-black p-4 rounded-lg border hover:bg-gray-100 transition-colors cursor-pointer">
+                        <p class="text-white font-semibold">#WebDevelopment</p>
+                        <p class="text-sm text-white">987 posts</p>
+                    </div>
+                    <div class="bg-black p-4 rounded-lg border hover:bg-gray-100 transition-colors cursor-pointer">
+                        <p class="text-white font-semibold">#TailwindCSS</p>
+                        <p class="text-sm text-white">654 posts</p>
+                    </div>
+                    <div class="bg-black p-4 rounded-lg border hover:bg-gray-100 transition-colors cursor-pointer">
+                        <p class="text-white font-semibold">#JavaScript</p>
+                        <p class="text-sm text-white">2,345 posts</p>
+                    </div>
+                    <div class="bg-black p-4 rounded-lg border hover:bg-gray-100 transition-colors cursor-pointer">
+                        <p class="text-white font-semibold">#Python</p>
+                        <p class="text-sm text-white">1,876 posts</p>
+                    </div>
+                    <div class="bg-black p-4 rounded-lg border hover:bg-gray-100 transition-colors cursor-pointer">
+                        <p class="text-white font-semibold">#React</p>
+                        <p class="text-sm text-white">3,421 posts</p>
+                    </div>
+                </div>
+                
+                <!-- Suggested Follows Section -->
+                <div class="mt-28">
+                    <h3 class="text-lg font-bold mb-4 text-white">Who to follow</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-black rounded-lg hover:bg-gray-100 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center">
+                                    <span class="text-white text-sm font-bold">JD</span>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-white">@johndeveloper</p>
+                                    <p class="text-xs text-white">Full Stack Developer</p>
+                                </div>
+                            </div>
+                            <button class="px-4 py-1 bg-black text-white text-xs rounded-full hover:bg-gray-800 transition-colors">
+                                Follow
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-black rounded-lg hover:bg-gray-100 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center">
+                                    <span class="text-white text-sm font-bold">SM</span>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-white">@sarahdesign</p>
+                                    <p class="text-xs text-white">UI/UX Designer</p>
+                                </div>
+                            </div>
+                            <button class="px-4 py-1 bg-black text-white text-xs rounded-full hover:bg-gray-800 transition-colors">
+                                Follow
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-black rounded-lg hover:bg-gray-100 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center">
+                                    <span class="text-white text-sm font-bold">MR</span>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-white">@miketech</p>
+                                    <p class="text-xs text-white">DevOps Engineer</p>
+                                </div>
+                            </div>
+                            <button class="px-4 py-1 bg-gray-900 text-white text-xs rounded-full hover:bg-gray-800 transition-colors">
+                                Follow
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Links -->
+                <div class="mt-8 pt-4 border-t border-gray-300">
+                    <div class="flex flex-wrap gap-2 text-xs text-white">
+                        <a href="#" class="hover:text-white">Terms</a>
+                        <span>•</span>
+                        <a href="#" class="hover:text-white">Privacy</a>
+                        <span>•</span>
+                        <a href="#" class="hover:text-white">About</a>
+                        <span>•</span>
+                        <a href="#" class="hover:text-white">Help</a>
+                    </div>
+                    <p class="text-xs text-white mt-2">© 2024 Twitter Clone</p>
                 </div>
             </div>
         </div>
     </div>
 </body>
 </html>
+
